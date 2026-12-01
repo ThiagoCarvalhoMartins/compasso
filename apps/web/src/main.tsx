@@ -19,6 +19,7 @@ import {
 } from "./pages/Auth";
 import { CompassPage } from "./pages/Compass";
 import { ProfilePage } from "./pages/Profile";
+import { TvPage } from "./pages/Tv";
 import "./index.css";
 
 function Protected({ children }: { children: ReactNode }) {
@@ -45,6 +46,8 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
             <Route path="/confirmar-email" element={<VerifyEmailPage />} />
             <Route path="/privacidade" element={<PrivacyPage />} />
+            {/* Painel para TV: tela cheia, sem o menu do app. */}
+            <Route path="/tv" element={<Protected><TvPage /></Protected>} />
             <Route element={<Protected><Layout /></Protected>}>
               <Route index element={<CompassPage />} />
               <Route path="atomic" element={<AtomicPage />} />
