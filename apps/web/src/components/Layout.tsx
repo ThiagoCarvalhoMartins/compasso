@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Atom, CalendarDays, ChartColumn, Compass, LogOut, Moon, UserRound } from "lucide-react";
 import {
   Avatar,
@@ -21,9 +22,17 @@ const links = [
   { to: "/perfil", label: "Perfil", icon: UserRound },
 ];
 
+// Ao recarregar, o navegador não devolve a rolagem antiga: toda tela abre no topo.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
 export function Layout() {
   const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
+  const { pathname } = useLocation();
+  // Trocar de aba abre a nova tela no topo, e não na altura em que a anterior estava.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <div className="min-h-dvh pb-20 md:pb-0">
       <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">

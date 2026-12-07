@@ -30,13 +30,20 @@ export function Timeline({
   const hours = Array.from({ length: (last - first) / 60 + 1 }, (_, i) => first + i * 60);
 
   const nowRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  // Centraliza o agora só dentro da caixa da timeline. scrollIntoView rolaria também a página,
+  // e no celular a tela abriria no meio, longe do topo.
   useEffect(() => {
-    nowRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    const box = boxRef.current;
+    const now = nowRef.current;
+    if (!box || !now) return;
+    box.scrollTop = now.offsetTop - box.clientHeight / 2;
   }, []);
 
   return (
     <TooltipProvider delayDuration={150}>
       <div
+        ref={boxRef}
         className="max-h-[70dvh] overflow-y-auto scrollbar-rounded rounded-xl border bg-card p-3"
         aria-label="Linha do tempo de hoje"
       >
