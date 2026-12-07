@@ -172,24 +172,24 @@ export function summarizeBlockDays(
 ): BlockSummaryDay[] {
   const byKey = new Map(logs.map((l) => [`${l.blockId}|${l.date}`, l]));
   return days.map((date) => {
-    const day: BlockSummaryDay = { date, planned: 0, done: 0, partial: 0, skipped: 0, viaMinimum: 0, comebacks: 0, marked: [] };
+    const day: BlockSummaryDay = { date, planned: 0, done: 0, partial: 0, skipped: 0, viaMinimum: 0, comebacks: 0, blocks: [] };
     for (const b of blocksForDate(blocks, date)) {
       day.planned++;
       const log = byKey.get(`${b.id}|${date}`);
-      const status = log?.status;
+      const status = log?.status ?? null;
+      const { id: blockId, title, color, startTime, endTime } = b;
+      day.blocks.push({ blockId, title, color, startTime, endTime, status });
       if (!status) continue;
       if (status === "DONE") day.done++;
       else if (status === "PARTIAL") day.partial++;
       else if (status === "SKIPPED") day.skipped++;
-      if (status === "PARTIAL" && log.viaMinimum) day.viaMinimum++;
+      if (status === "PARTIAL" && log?.viaMinimum) day.viaMinimum++;
       if (status !== "SKIPPED") {
         const previous = previousOccurrence(b, date, createdOn?.get(b.id));
         if (previous && (!logsFrom || previous >= logsFrom) && isMiss(byKey.get(`${b.id}|${previous}`)?.status)) {
           day.comebacks++;
         }
       }
-      const { id: blockId, title, color, startTime, endTime } = b;
-      day.marked.push({ blockId, title, color, startTime, endTime, status });
     }
     return day;
   });

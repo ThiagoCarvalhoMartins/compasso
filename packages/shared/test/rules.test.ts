@@ -227,6 +227,15 @@ describe("tela Compasso", () => {
 });
 
 describe("resumo diário dos blocos (Analytics)", () => {
+  it("lista os blocos sem registro com status nulo, para poderem ser corrigidos", () => {
+    const blocks = [{ id: "b", title: "Leitura", color: "#00f", ...once("2026-11-09", "10:00", "11:00") }];
+    const [day] = summarizeBlockDays(blocks, [], ["2026-11-09"]);
+    expect(day).toMatchObject({ planned: 1, done: 0, partial: 0, skipped: 0 });
+    expect(day.blocks).toEqual([
+      { blockId: "b", title: "Leitura", color: "#00f", startTime: "10:00", endTime: "11:00", status: null },
+    ]);
+  });
+
   it("conta planejados e status por dia, ignorando logs de dias em que o bloco não vale", () => {
     // 2026-11-09 é segunda; a série vale seg e qua.
     const blocks = [
@@ -251,12 +260,12 @@ describe("resumo diário dos blocos (Analytics)", () => {
         viaMinimum: 0,
         comebacks: 0,
         // Pela ordem de início, não pela ordem da lista.
-        marked: [
+        blocks: [
           { ...treino, status: "DONE" },
           { ...leitura, status: "SKIPPED" },
         ],
       },
-      { date: "2026-11-10", planned: 0, done: 0, partial: 0, skipped: 0, viaMinimum: 0, comebacks: 0, marked: [] },
+      { date: "2026-11-10", planned: 0, done: 0, partial: 0, skipped: 0, viaMinimum: 0, comebacks: 0, blocks: [] },
       {
         date: "2026-11-11",
         planned: 1,
@@ -265,7 +274,7 @@ describe("resumo diário dos blocos (Analytics)", () => {
         skipped: 0,
         viaMinimum: 0,
         comebacks: 0,
-        marked: [{ ...treino, status: "PARTIAL" }],
+        blocks: [{ ...treino, status: "PARTIAL" }],
       },
     ]);
   });

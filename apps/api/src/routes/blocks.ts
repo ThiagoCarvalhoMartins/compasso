@@ -240,6 +240,9 @@ blocksRouter.put("/:id/logs/:date", async (req, res) => {
   const { status, viaMinimum } = parse(blockLogSchema, req.body);
   const block = await prisma.block.findFirst({ where: { id: req.params.id, userId: id } });
   if (!block) throw notFound();
+  // Dias passados podem ser corrigidos (o usuário esqueceu de marcar), mas não dias futuros nem dias sem o bloco.
+  if (date > todayIn(await userTimezone(id))) throw badRequest("Não é possível marcar um bloco de um dia futuro.");
+  if (!blockAppliesOn(toBlockDTO(block), date)) throw badRequest("Este bloco não estava planejado neste dia.");
   const log = await prisma.blockLog.upsert({
     where: { blockId_date: { blockId: block.id, date: toDbDate(date) } },
     update: { status, viaMinimum: status === "PARTIAL" && viaMinimum, notedAt: new Date() },
