@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { RotateCcw, Sprout, TriangleAlert, X } from "lucide-react";
 import {
@@ -7,6 +7,7 @@ import {
   weekdayOf,
   type BlockLogStatus,
   type BlockSummaryDay,
+  type BlockSummaryEntry,
   type CompassTodayDTO,
   type EnergyHour,
   type FocusSummaryDay,
@@ -14,10 +15,23 @@ import {
   timeToMinutes,
   type QpSummaryDay,
 } from "@compasso/shared";
-import { Button, Card, CardContent, CardHeader, CardTitle, cn } from "@compasso/ui";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  cn,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Spinner,
+  toast,
+} from "@compasso/ui";
 import { useEnergyHours } from "../hooks/useEnergyHours";
+import { useNow } from "../hooks/useNow";
 import { api } from "../lib/api";
-import { WEEKDAY_LABELS } from "../lib/time";
+import { WEEKDAY_LABELS, zonedNow } from "../lib/time";
 
 const PERIODS = [7, 30] as const;
 type Period = (typeof PERIODS)[number];
@@ -91,7 +105,7 @@ export function AnalyticsPage() {
         </div>
       </div>
 
-      <BlockCompletionCard days={blockDays} period={period} today={to ?? ""} />
+      <BlockCompletionCard days={blockDays} period={period} today={to ?? ""} timezone={today?.timezone} />
       <FocusCard days={focusDays} period={period} peak={peak} today={to ?? ""} />
       <QpCard days={qpDays} period={period} />
       <EnergyCard hours={energyHours} period={period} />
@@ -105,15 +119,38 @@ const SEGMENTS = [
   { key: "skipped", status: "SKIPPED", label: "Não realizado", plural: "Não realizados", className: "bg-status-skipped" },
 ] as const satisfies readonly { key: string; status: BlockLogStatus; label: string; plural: string; className: string }[];
 
-type SegmentKey = (typeof SEGMENTS)[number]["key"];
+/** Filtros da lista de blocos: os três status e os blocos sem registro. */
+const FILTERS = [
+  ...SEGMENTS,
+  {
+    key: "unmarked",
+    status: null,
+    label: "Sem registro",
+    plural: "Sem registro",
+    className: "border border-dashed border-muted-foreground/60 bg-muted",
+  },
+] as const;
+
+type FilterKey = (typeof FILTERS)[number]["key"];
+type Filter = (typeof FILTERS)[number];
 
 /**
  * Taxa de conclusão = concluídos ÷ todos os blocos previstos, inclusive no dia de hoje: o que ainda não tem
  * registro conta como não concluído (10 blocos hoje com 1 concluído = 10%). O alerta de taxa baixa usa só os dias
  * que já passaram; o card mostra essa taxa logo abaixo, para os dois valores não parecerem contraditórios.
  */
-function BlockCompletionCard({ days, period, today }: { days: BlockSummaryDay[]; period: Period; today: string }) {
-  const [selected, setSelected] = useState<SegmentKey | null>(null);
+function BlockCompletionCard({
+  days,
+  period,
+  today,
+  timezone,
+}: {
+  days: BlockSummaryDay[];
+  period: Period;
+  today: string;
+  timezone?: string;
+}) {
+  const [selected, setSelected] = useState<FilterKey | null>(null);
   const totals = days.reduce(
     (s, d) => ({
       planned: s.planned + d.planned,
@@ -136,7 +173,8 @@ function BlockCompletionCard({ days, period, today }: { days: BlockSummaryDay[];
   // Mesma base do alerta, exibida no card quando hoje tem blocos previstos e as duas taxas podem divergir.
   const showPastRate = pastPlanned > 0 && pastPlanned < totals.planned;
 
-  const selectedSegment = SEGMENTS.find((seg) => seg.key === selected);
+  const counts: Record<FilterKey, number> = { ...totals, unmarked };
+  const selectedFilter = FILTERS.find((f) => f.key === selected);
 
   return (
     <Card>
@@ -162,15 +200,15 @@ function BlockCompletionCard({ days, period, today }: { days: BlockSummaryDay[];
             </p>
           </div>
         )}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-lg border p-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="col-span-2 rounded-lg border p-3 sm:col-span-1">
             <p className="text-xs text-muted-foreground">Taxa de conclusão</p>
             <p className="mt-1 text-2xl tabular-nums">{totals.planned ? `${completionRate}%` : "–"}</p>
             {showPastRate && (
               <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">{pastRate}% com exceção de hoje</p>
             )}
           </div>
-          {SEGMENTS.map((seg) => {
+          {FILTERS.map((seg) => {
             const active = selected === seg.key;
             return (
               <div
@@ -187,11 +225,11 @@ function BlockCompletionCard({ days, period, today }: { days: BlockSummaryDay[];
                   aria-controls="block-completion-detail"
                   onClick={() => setSelected(active ? null : seg.key)}
                 >
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <span className={cn("size-2.5 rounded-full", seg.className)} aria-hidden />
+                  <span className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", active && "pr-6")}>
+                    <span className={cn("size-2.5 shrink-0 rounded-full", seg.className)} aria-hidden />
                     {seg.plural}
                   </span>
-                  <span className="mt-1 block text-2xl tabular-nums">{totals[seg.key]}</span>
+                  <span className="mt-1 block text-2xl tabular-nums">{counts[seg.key]}</span>
                 </button>
                 {active && (
                   <Button
@@ -230,8 +268,8 @@ function BlockCompletionCard({ days, period, today }: { days: BlockSummaryDay[];
           </div>
         </div>
 
-        {selectedSegment ? (
-          <BlockList id="block-completion-detail" days={days} segment={selectedSegment} />
+        {selectedFilter ? (
+          <BlockList id="block-completion-detail" days={days} filter={selectedFilter} today={today} timezone={timezone} />
         ) : (
           <BlockChart days={days} period={period} max={max} />
         )}
@@ -240,41 +278,138 @@ function BlockCompletionCard({ days, period, today }: { days: BlockSummaryDay[];
   );
 }
 
-/** Blocos com o status escolhido, do dia mais recente para o mais antigo. */
-function BlockList({ id, days, segment }: { id: string; days: BlockSummaryDay[]; segment: (typeof SEGMENTS)[number] }) {
+const STATUS_LABEL: Record<BlockLogStatus, string> = { DONE: "Concluído", PARTIAL: "Parcial", SKIPPED: "Não realizado" };
+
+/**
+ * Blocos do filtro escolhido, do dia mais recente para o mais antigo. Um bloco que já terminou pode ter o status
+ * corrigido aqui (o usuário fez e esqueceu de marcar, por exemplo); o Analytics é recalculado em seguida.
+ */
+function BlockList({
+  id,
+  days,
+  filter,
+  today,
+  timezone,
+}: {
+  id: string;
+  days: BlockSummaryDay[];
+  filter: Filter;
+  today: string;
+  timezone?: string;
+}) {
+  const qc = useQueryClient();
+  const now = useNow(60_000);
+  const [open, setOpen] = useState<string | null>(null);
+  const nowSecond = timezone ? zonedNow(now, timezone).secondOfDay : 0;
+  // Hoje, só os blocos que já terminaram; os outros ainda serão marcados na tela do Compasso.
+  const ended = (date: string, b: BlockSummaryEntry) =>
+    date < today || (date === today && timeToMinutes(b.endTime) * 60 <= nowSecond);
+
+  const mark = useMutation({
+    mutationFn: ({ date, blockId, status }: { date: string; blockId: string; status: BlockLogStatus }) =>
+      api.put(`/blocks/${blockId}/logs/${date}`, { status }),
+    onSuccess: (_, { status }) => {
+      setOpen(null);
+      toast.success(`Bloco marcado como ${STATUS_LABEL[status]}.`);
+      return Promise.all(
+        ["blocks-summary", "focus-summary", "compass"].map((key) => qc.invalidateQueries({ queryKey: [key] })),
+      );
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const groups = days
-    .map((d) => ({ date: d.date, blocks: d.marked.filter((b) => b.status === segment.status) }))
+    .map((d) => ({ date: d.date, blocks: d.blocks.filter((b) => b.status === filter.status) }))
     .filter((g) => g.blocks.length)
     .reverse();
 
   if (!groups.length) {
     return (
       <p id={id} className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-        Nenhum bloco {segment.label.toLowerCase()} no período.
+        {filter.status ? `Nenhum bloco ${filter.label.toLowerCase()} no período.` : "Nenhum bloco sem registro no período."}
       </p>
     );
   }
 
   return (
-    <div id={id} className="flex max-h-80 flex-col gap-4 overflow-y-auto pr-1" aria-label={`Blocos ${segment.plural.toLowerCase()}`}>
-      {groups.map((g) => (
-        <section key={g.date} className="flex flex-col gap-1.5">
-          <h3 className="text-xs font-medium text-muted-foreground">
-            {WEEKDAY_LABELS[weekdayOf(g.date)]}, {shortDate(g.date)}
-          </h3>
-          <ul className="flex flex-col gap-1.5">
-            {g.blocks.map((b) => (
-              <li key={b.blockId} className="flex items-center gap-3 rounded-md border px-3 py-2 text-sm">
-                <span className="h-5 w-1 shrink-0 rounded-full" style={{ backgroundColor: b.color }} aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{b.title}</span>
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                  {b.startTime}–{b.endTime}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div id={id} className="flex flex-col gap-3">
+      <p className="text-xs text-muted-foreground">Esqueceu de marcar ou marcou errado? Clique no bloco para corrigir o status.</p>
+      <div className="flex max-h-80 flex-col gap-4 overflow-y-auto pr-1" aria-label={`Blocos: ${filter.plural.toLowerCase()}`}>
+        {groups.map((g) => (
+          <section key={g.date} className="flex flex-col gap-1.5">
+            <h3 className="text-xs font-medium text-muted-foreground">
+              {WEEKDAY_LABELS[weekdayOf(g.date)]}, {shortDate(g.date)}
+            </h3>
+            <ul className="flex flex-col gap-1.5">
+              {g.blocks.map((b) => {
+                const key = `${g.date}|${b.blockId}`;
+                const row = (
+                  <>
+                    <span className="h-5 w-1 shrink-0 rounded-full" style={{ backgroundColor: b.color }} aria-hidden />
+                    <span className="min-w-0 flex-1 truncate">{b.title}</span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {ended(g.date, b) ? `${b.startTime}–${b.endTime}` : "Ainda não terminou"}
+                    </span>
+                  </>
+                );
+                if (!ended(g.date, b)) {
+                  return (
+                    <li key={b.blockId} className="flex items-center gap-3 rounded-md border px-3 py-2 text-sm">
+                      {row}
+                    </li>
+                  );
+                }
+                const pending = mark.isPending && mark.variables?.date === g.date && mark.variables.blockId === b.blockId;
+                return (
+                  <li key={b.blockId}>
+                    <Popover open={open === key} onOpenChange={(o) => setOpen(o ? key : null)}>
+                      <PopoverTrigger asChild>
+                        <button
+                          type="button"
+                          className="flex w-full items-center gap-3 rounded-md border px-3 py-2 text-left text-sm transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-muted"
+                          aria-label={`${b.title}, ${shortDate(g.date)} ${b.startTime}–${b.endTime}: ${b.status ? STATUS_LABEL[b.status] : "sem registro"}. Alterar status`}
+                        >
+                          {row}
+                        </button>
+                      </PopoverTrigger>
+                      <PopoverContent align="end" className="flex w-64 flex-col gap-2 p-3">
+                        <p className="text-sm font-medium">Como foi este bloco?</p>
+                        <p className="-mt-1 text-xs text-muted-foreground">
+                          {b.title} · {shortDate(g.date)}, {b.startTime}–{b.endTime}
+                        </p>
+                        <div className="flex flex-col gap-1.5" role="group" aria-label="Status do bloco">
+                          {SEGMENTS.map((seg) => {
+                            const current = b.status === seg.status;
+                            const loading = pending && mark.variables?.status === seg.status;
+                            return (
+                              <Button
+                                key={seg.key}
+                                size="sm"
+                                variant={current ? "secondary" : "outline"}
+                                className={cn("relative justify-start gap-2", loading && "disabled:opacity-100")}
+                                disabled={current || pending}
+                                aria-busy={loading}
+                                onClick={() => mark.mutate({ date: g.date, blockId: b.blockId, status: seg.status })}
+                              >
+                                <span className={cn("flex items-center gap-2", loading && "opacity-0")}>
+                                  <span className={cn("size-2.5 rounded-full", seg.className)} aria-hidden />
+                                  {seg.label}
+                                  {current && <span className="text-xs text-muted-foreground">(atual)</span>}
+                                </span>
+                                {loading && <Spinner className="absolute inset-0 m-auto" />}
+                              </Button>
+                            );
+                          })}
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

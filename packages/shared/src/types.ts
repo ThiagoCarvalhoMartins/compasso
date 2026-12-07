@@ -123,14 +123,15 @@ export interface EnergyHour {
   count: number;
 }
 
-/** Bloco marcado num dia do resumo do Analytics. */
+/** Bloco planejado num dia do resumo do Analytics. */
 export interface BlockSummaryEntry {
   blockId: string;
   title: string;
   color: string;
   startTime: string;
   endTime: string;
-  status: BlockLogStatus;
+  /** Nulo = sem registro. */
+  status: BlockLogStatus | null;
 }
 
 /** Blocos planejados no dia e como foram marcados (RF04.11); planned − done − partial − skipped = sem registro. */
@@ -144,8 +145,8 @@ export interface BlockSummaryDay {
   viaMinimum: number;
   /** Blocos concluídos ou parciais logo depois de uma ocorrência que falhou (nunca falhe duas vezes). */
   comebacks: number;
-  /** Os blocos marcados no dia (concluídos, parciais e não realizados), pela ordem de início. */
-  marked: BlockSummaryEntry[];
+  /** Os blocos planejados no dia, marcados ou não, pela ordem de início. */
+  blocks: BlockSummaryEntry[];
 }
 
 export interface AuthResponse {

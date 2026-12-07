@@ -27,7 +27,7 @@ const routes: Route[] = [
   ["patch", "/blocks/{id}", "Edita um bloco; em recorrentes, ?scope=single|following&date= edita só o dia ou ele e os seguintes (divide a série)", "Agenda"],
   ["delete", "/blocks/{id}", "Exclui um bloco; em recorrentes, ?scope=single|following&date= exclui só o dia ou ele e os seguintes", "Agenda"],
   ["post", "/blocks/copy-day", "Copia os blocos de um dia para outro", "Agenda"],
-  ["put", "/blocks/{id}/logs/{date}", "Marca bloco como concluído, parcial ou não feito", "Agenda"],
+  ["put", "/blocks/{id}/logs/{date}", "Marca bloco como concluído, parcial ou não feito; vale para hoje e dias passados em que o bloco estava planejado", "Agenda"],
   ["get", "/compass/today", "Blocos de hoje ordenados, com o log do dia", "Compasso"],
   ["post", "/qp-sessions", "Inicia uma sessão QP", "Repetições QP"],
   ["patch", "/qp-sessions/{id}", "Encerra a sessão com o tempo realizado", "Repetições QP"],
