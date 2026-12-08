@@ -14,6 +14,29 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/**
+ * Indica que este navegador tem uma sessão (não é o token, só uma pista). O script do index.html usa para esconder a
+ * landing pré-renderizada antes da primeira pintura, e a raiz usa para não mostrar a landing a quem já entrou.
+ */
+const SESSION_HINT_KEY = "compasso:session";
+
+export function hasSessionHint() {
+  try {
+    return localStorage.getItem(SESSION_HINT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function saveSessionHint(on: boolean) {
+  try {
+    if (on) localStorage.setItem(SESSION_HINT_KEY, "1");
+    else localStorage.removeItem(SESSION_HINT_KEY);
+  } catch {
+    // Navegação privada sem localStorage: a landing só aparece por um instante.
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
   const [user, setUser] = useState<UserDTO | null>(null);
@@ -41,6 +64,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("compasso:logout", clear);
     };
   }, [clear]);
+
+  useEffect(() => {
+    if (status !== "loading") saveSessionHint(status === "authenticated");
+  }, [status]);
 
   const logout = useCallback(async () => {
     await api.post("/auth/logout").catch(() => undefined);

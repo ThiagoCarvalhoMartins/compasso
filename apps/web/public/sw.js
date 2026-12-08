@@ -1,7 +1,8 @@
 // Service worker do Compasso (RNF02): torna o app instalável e guarda o "casco" para abrir rápido.
 // Chamadas à API nunca são cacheadas. Web Push (alertas com o navegador fechado) fica para depois do MVP.
-const CACHE = "compasso-shell-v1";
-const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg"];
+// index.html é a raiz (com a landing pré-renderizada); app.html é o casco das demais rotas.
+const CACHE = "compasso-shell-v2";
+const SHELL = ["/", "/index.html", "/app.html", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
@@ -22,7 +23,7 @@ self.addEventListener("fetch", (event) => {
 
   // Navegação: rede primeiro, casco em cache se estiver offline (SPA).
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match("/index.html")));
+    event.respondWith(fetch(request).catch(() => caches.match(url.pathname === "/" ? "/index.html" : "/app.html")));
     return;
   }
 
