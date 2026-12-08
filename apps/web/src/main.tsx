@@ -1,11 +1,11 @@
 import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@compasso/ui";
 import { Layout } from "./components/Layout";
 import { queryClient } from "./lib/api";
-import { AuthProvider, useAuth } from "./lib/auth";
+import { AuthProvider, hasSessionHint, useAuth } from "./lib/auth";
 import { AgendaPage } from "./pages/Agenda";
 import { AnalyticsPage } from "./pages/Analytics";
 import { AtomicPage } from "./pages/Atomic";
@@ -18,6 +18,7 @@ import {
   VerifyEmailPage,
 } from "./pages/Auth";
 import { CompassPage } from "./pages/Compass";
+import { LandingPage } from "./pages/Landing";
 import { ProfilePage } from "./pages/Profile";
 import { TvPage } from "./pages/Tv";
 import "./index.css";
@@ -26,6 +27,22 @@ function Protected({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   if (status === "loading") return <p className="p-6 text-muted-foreground">Carregando…</p>;
   return status === "authenticated" ? children : <Navigate to="/entrar" replace />;
+}
+
+/**
+ * Área logada. Na raiz, quem não entrou vê a landing (SEO) em vez de ir para o login; enquanto a sessão é conferida,
+ * a landing continua na tela, a não ser que o navegador já tenha tido uma sessão (aí o Compasso deve abrir em seguida).
+ */
+function AppArea() {
+  const { status } = useAuth();
+  const { pathname } = useLocation();
+  const atRoot = pathname === "/";
+  if (atRoot && (status === "anonymous" || (status === "loading" && !hasSessionHint()))) return <LandingPage />;
+  return (
+    <Protected>
+      <Layout />
+    </Protected>
+  );
 }
 
 function PublicOnly({ children }: { children: ReactNode }) {
@@ -48,7 +65,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/privacidade" element={<PrivacyPage />} />
             {/* Painel para TV: tela cheia, sem o menu do app. */}
             <Route path="/tv" element={<Protected><TvPage /></Protected>} />
-            <Route element={<Protected><Layout /></Protected>}>
+            <Route element={<AppArea />}>
               <Route index element={<CompassPage />} />
               <Route path="atomic" element={<AtomicPage />} />
               <Route path="agenda" element={<AgendaPage />} />

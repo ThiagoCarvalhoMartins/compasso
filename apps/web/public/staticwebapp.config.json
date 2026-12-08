@@ -1,7 +1,7 @@
 {
   "navigationFallback": {
-    "rewrite": "/index.html",
-    "exclude": ["/assets/*", "/*.svg", "/*.webmanifest", "/sw.js"]
+    "rewrite": "/app.html",
+    "exclude": ["/assets/*", "/*.svg", "/*.png", "/*.webmanifest", "/sw.js", "/robots.txt", "/sitemap.xml"]
   },
   "globalHeaders": {
     "X-Content-Type-Options": "nosniff",

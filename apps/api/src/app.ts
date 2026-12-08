@@ -25,6 +25,11 @@ export function createApp() {
   app.disable("x-powered-by");
 
   app.use(helmet());
+  // A API não é conteúdo para buscadores (SEO fica na landing do site).
+  app.use((_req, res, next) => {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    next();
+  });
   // RNF05: CORS restrito aos dois front-ends
   app.use(cors({ origin: [env.WEB_ORIGIN, env.ADMIN_ORIGIN], credentials: true }));
   app.use(express.json({ limit: "100kb" }));

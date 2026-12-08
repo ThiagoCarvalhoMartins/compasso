@@ -15,10 +15,40 @@
           document.documentElement.classList.add("dark");
           document.querySelector('meta[name="theme-color"]').setAttribute("content", "#211F1C");
         }
+        // A landing pré-renderizada é só para a raiz e para quem ainda não entrou (ver src/lib/auth.tsx).
+        var session = null;
+        try {
+          session = localStorage.getItem("compasso:session");
+        } catch (e) {}
+        if (location.pathname !== "/" || session === "1") document.documentElement.classList.add("app-boot");
       })();
     </script>
-    <meta name="description" content="Compasso: Agenda em Ritmo — divida o dia em blocos e siga seu ritmo." />
-    <title>Compasso: Agenda em Ritmo</title>
+    <style>
+      .app-boot #prerender {
+        display: none;
+      }
+    </style>
+    <title>Compasso: Agenda em Ritmo | Agenda em blocos de tempo</title>
+    <meta
+      name="description"
+      content="Divida o dia em blocos de tempo e siga o seu ritmo. O Compasso mostra em tempo real o bloco atual, avisa as transições e acompanha seus hábitos. Grátis."
+    />
+    <link rel="canonical" href="https://agendaemritmo.com.br/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Compasso: Agenda em Ritmo" />
+    <meta property="og:url" content="https://agendaemritmo.com.br/" />
+    <meta property="og:title" content="Compasso: Agenda em Ritmo" />
+    <meta
+      property="og:description"
+      content="Divida o dia em blocos de tempo e siga o seu ritmo: o bloco atual em tempo real, alertas nas transições e hábitos que se mantêm."
+    />
+    <meta property="og:image" content="https://agendaemritmo.com.br/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Compasso: Agenda em Ritmo — divida o dia em blocos e siga o seu ritmo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--seo-head-->
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -30,7 +60,7 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--prerender--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
