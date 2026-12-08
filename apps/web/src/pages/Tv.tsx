@@ -134,7 +134,7 @@ export function TvPage() {
               <>
                 <h1 className="mt-[1vh] flex items-center gap-[1vw] text-balance font-serif text-[clamp(2.5rem,5.5vw,7rem)] leading-[1.05]">
                   {current.id === oneThingBlock?.id && (
-                    <Star className="size-[0.7em] shrink-0 fill-accent" aria-label="A Única Coisa" />
+                    <Star className="size-[0.7em] shrink-0 fill-accent" aria-label="Foco do dia" />
                   )}
                   <span className="min-w-0">{current.title}</span>
                 </h1>
@@ -190,7 +190,7 @@ export function TvPage() {
             )}
           >
             <p className="flex items-center gap-2 text-[clamp(0.8rem,1.1vw,1.4rem)] font-medium uppercase tracking-widest text-muted-foreground">
-              <Star className="size-[1.1em] fill-current" aria-hidden /> Sua Única Coisa hoje
+              <Star className="size-[1.1em] fill-current" aria-hidden /> Seu foco de hoje
             </p>
             {oneThingTitle ? (
               <>

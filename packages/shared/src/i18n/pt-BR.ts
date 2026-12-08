@@ -17,7 +17,7 @@ export const ptBR = {
   "block.notOnDate": "Este bloco não acontece nesse dia.",
   "block.pastDate":"Blocos de um dia só podem ser criados para hoje ou datas futuras.",
   "block.overlap": "Este horário se sobrepõe ao bloco \"{title}\" ({start}–{end}).",
-  "block.oneThingTaken": "Já existe \"A Única Coisa\" neste dia: \"{title}\".",
+  "block.oneThingTaken": "Já existe um bloco \"Foco do dia\" neste dia: \"{title}\".",
   "qp.invalidDuration": "Escolha 10, 15, 20 ou 30 segundos.",
   "auth.invalidCredentials": "E-mail ou senha incorretos.",
   "auth.emailTaken": "Já existe uma conta com este e-mail.",

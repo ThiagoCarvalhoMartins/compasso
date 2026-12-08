@@ -259,7 +259,7 @@ export function CompassPage() {
               {state.current ? (
                 <>
                   <CardTitle className="flex items-center gap-2 text-3xl md:text-4xl">
-                    {state.current.id === oneThing?.id && <Star className="size-6 fill-accent" aria-label="A Única Coisa" />}
+                    {state.current.id === oneThing?.id && <Star className="size-6 fill-accent" aria-label="Foco do dia" />}
                     {state.current.title}
                   </CardTitle>
                   <p className="text-sm text-muted-foreground">

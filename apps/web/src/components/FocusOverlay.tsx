@@ -63,7 +63,7 @@ export function FocusOverlay({
     onSuccess: (focus) => {
       void qc.invalidateQueries({ queryKey: ["compass"] });
       void qc.invalidateQueries({ queryKey: ["focus-summary"] });
-      if (!focus.skipped && !result.current.createBlock) toast.success("Sua Única Coisa de hoje está definida.");
+      if (!focus.skipped && !result.current.createBlock) toast.success("Seu foco de hoje está definido.");
       setLeaving(true);
     },
     onError: (e: Error) => {
@@ -96,7 +96,7 @@ export function FocusOverlay({
           </span>
           <div className="flex flex-col gap-3">
             <h1 id="focus-title" className="text-balance font-serif text-3xl md:text-4xl">
-              Qual é a sua Única Coisa hoje?
+              Qual é o seu foco de hoje?
             </h1>
             <p id="focus-question" className="text-balance text-base text-muted-foreground md:text-lg">
               Qual é a ÚNICA coisa que, se você fizer hoje, torna todo o resto mais fácil ou desnecessário?
@@ -105,7 +105,7 @@ export function FocusOverlay({
 
           {planned && !editing && (
             <div className="flex w-full flex-col items-center gap-3 rounded-2xl border bg-card/80 p-4 shadow-soft">
-              <p className="text-sm text-muted-foreground">Sua Única Coisa planejada para hoje é</p>
+              <p className="text-sm text-muted-foreground">Seu foco planejado para hoje é</p>
               <p className="font-serif text-2xl">
                 {planned.title}{" "}
                 <span className="text-base text-muted-foreground tabular-nums">
@@ -137,7 +137,7 @@ export function FocusOverlay({
             }}
           >
             <label htmlFor="focus-answer" className="sr-only">
-              Sua Única Coisa
+              Seu foco
             </label>
             <Input
               id="focus-answer"

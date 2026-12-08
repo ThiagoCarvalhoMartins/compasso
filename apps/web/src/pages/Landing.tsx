@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
 import {
-  Atom,
   BellRing,
   CalendarDays,
   ChartColumn,
   Compass,
   Flower2,
+  Layers,
   Smartphone,
   Star,
   Tv,
@@ -46,17 +46,17 @@ const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
   },
   {
     icon: Star,
-    title: "A Única Coisa",
+    title: "Foco do dia",
     text: "Escolha o foco principal do dia e receba uma sugestão de horário no seu pico de energia.",
   },
   {
-    icon: Atom,
-    title: "Hábitos atômicos",
-    text: "Empilhe micro-hábitos nos blocos, use a versão de 2 minutos nos dias difíceis e nunca falhe duas vezes.",
+    icon: Layers,
+    title: "Micro-hábitos",
+    text: "Encadeie micro-hábitos nos blocos, use a versão de 2 minutos nos dias difíceis e não deixe uma falha virar duas.",
   },
   {
     icon: Flower2,
-    title: "Repetições QP",
+    title: "Pausas de atenção",
     text: "Exercícios curtos de atenção plena entre os blocos, com meta diária e cronômetro próprio.",
   },
   {
@@ -73,24 +73,6 @@ const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
     icon: Smartphone,
     title: "No celular e no computador",
     text: "Funciona no navegador e pode ser instalado como app na tela inicial do celular.",
-  },
-];
-
-const BOOKS = [
-  {
-    title: "Hábitos Atômicos",
-    author: "James Clear",
-    text: "Tornar o hábito óbvio, fácil e satisfatório: bloco visível na tela, alertas nas transições e sequências.",
-  },
-  {
-    title: "A Única Coisa",
-    author: "Gary Keller",
-    text: "Blocos de tempo protegidos para o que mais importa, com um foco principal por dia.",
-  },
-  {
-    title: "Inteligência Positiva",
-    author: "Shirzad Chamine",
-    text: "Repetições curtas de atenção plena para enfraquecer os sabotadores e manter a calma ao longo do dia.",
   },
 ];
 
@@ -113,7 +95,7 @@ export const FAQ = [
   {
     question: "E se eu não conseguir cumprir um bloco?",
     answer:
-      "Faz parte. Você pode marcar o bloco como parcial ou usar a versão de 2 minutos, e o Compasso lembra você de nunca falhar duas vezes seguidas. Esqueceu de marcar? Dá para corrigir depois no Analytics.",
+      "Faz parte. Você pode marcar o bloco como parcial ou usar a versão de 2 minutos, e o Compasso lembra você de não deixar uma falha virar duas. Esqueceu de marcar? Dá para corrigir depois no Analytics.",
   },
   {
     question: "O que acontece com meus dados?",
@@ -252,23 +234,6 @@ export function LandingPage() {
           </ul>
         </section>
 
-        <section className="border-y bg-card/50" aria-labelledby="livros">
-          <div className="mx-auto max-w-5xl px-4 py-16">
-            <h2 id="livros" className="text-3xl">
-              Baseado em três livros sobre foco e hábitos
-            </h2>
-            <ul className="mt-8 grid gap-6 md:grid-cols-3">
-              {BOOKS.map((b) => (
-                <li key={b.title} className="flex flex-col gap-1">
-                  <h3 className="text-xl">{b.title}</h3>
-                  <p className="text-sm text-muted-foreground">{b.author}</p>
-                  <p className="mt-1">{b.text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
         <section className="mx-auto max-w-3xl px-4 py-16" aria-labelledby="perguntas">
           <h2 id="perguntas" className="text-3xl">
             Perguntas frequentes
@@ -304,7 +269,10 @@ export function LandingPage() {
           <span className="flex items-center gap-2">
             <CalendarDays className="size-4" aria-hidden /> Compasso: Agenda em Ritmo
           </span>
-          <nav className="flex gap-4" aria-label="Rodapé">
+          <nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Rodapé">
+            <Link to="/leituras" className="hover:text-foreground">
+              Leituras recomendadas
+            </Link>
             <Link to="/privacidade" className="hover:text-foreground">
               Privacidade
             </Link>

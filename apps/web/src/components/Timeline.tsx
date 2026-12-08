@@ -87,7 +87,7 @@ export function Timeline({
                   {!hideText && (
                     <>
                       <div className="flex items-center gap-1 font-medium leading-tight">
-                        {b.id === oneThingId && <Star className="size-3.5 fill-current" aria-label="A Única Coisa" />}
+                        {b.id === oneThingId && <Star className="size-3.5 fill-current" aria-label="Foco do dia" />}
                         <span className="truncate">{b.title}</span>
                         {reminder && (
                           <span
@@ -115,7 +115,7 @@ export function Timeline({
                   <TooltipContent side="right" align="start">
                     <div className="flex items-center gap-1 font-medium">
                       {b.id === oneThingId && (
-                        <Star className="size-3.5 fill-current text-primary-strong" aria-label="A Única Coisa" />
+                        <Star className="size-3.5 fill-current text-primary-strong" aria-label="Foco do dia" />
                       )}
                       <span>{b.title}</span>
                     </div>

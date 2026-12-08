@@ -91,7 +91,7 @@ export function AtomicPage() {
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-2xl">
-          <h1 className="text-3xl md:text-4xl">Atomic</h1>
+          <h1 className="text-3xl md:text-4xl">Hábitos</h1>
           <p className="mt-1.5 text-balance text-muted-foreground">
             Você não precisa começar fazendo muito. Precisa começar fazendo algo que consiga repetir.
           </p>
@@ -111,7 +111,7 @@ export function AtomicPage() {
           <Card className="border-dashed bg-transparent shadow-none">
             <CardContent className="flex flex-col gap-4">
               <p className="text-sm text-muted-foreground">
-                Escolha uma ação que leve menos de 2 minutos e empilhe depois de um bloco que já existe na sua agenda.
+                Escolha uma ação que leve menos de 2 minutos e encadeie depois de um bloco que já existe na sua agenda.
                 Que tal começar por uma destas?
               </p>
               <div className="flex flex-wrap gap-2">
@@ -169,7 +169,7 @@ export function AtomicPage() {
             <p className="mt-2 text-xs">Os dois minutos são a porta de entrada, não o limite para sempre.</p>
           </TipCard>
 
-          <TipCard icon={<Layers />} title="Empilhe no que já existe">
+          <TipCard icon={<Layers />} title="Encadeie no que já existe">
             <p>Prenda o micro-hábito a algo que você já faz. A fórmula é simples:</p>
             <p className="mt-2 rounded-lg bg-accent/40 p-3 font-serif text-lg text-foreground">
               Depois de <em>[bloco]</em>, vou <em>[micro-hábito]</em>.
@@ -233,7 +233,11 @@ export function AtomicPage() {
           <blockquote className="text-balance font-serif text-2xl md:text-3xl">
             Você não precisa ser extraordinário hoje. Precisa apenas ser um pouco melhor do que ontem.
           </blockquote>
-          <figcaption className="text-sm text-muted-foreground">Inspirado em Hábitos Atômicos, de James Clear</figcaption>
+          <figcaption className="text-sm text-muted-foreground">
+            <Link to="/leituras" className="underline underline-offset-2">
+              Leituras recomendadas
+            </Link>
+          </figcaption>
         </figure>
       </section>
 
@@ -295,7 +299,7 @@ function HabitCard({
           </ul>
         ) : (
           <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-            Ainda não está empilhado. Na{" "}
+            Ainda não está encadeado. Na{" "}
             <Link to="/agenda" className="underline underline-offset-2">
               Agenda
             </Link>
@@ -359,7 +363,7 @@ function HabitDialog({ draft, onClose }: { draft: Draft | null; onClose: () => v
   const save = useMutation({
     mutationFn: (payload: { title: string; identity: string | null }) =>
       editing ? api.patch(`/micro-habits/${draft!.id}`, payload) : api.post("/micro-habits", payload),
-    onSuccess: () => done(editing ? "Micro-hábito atualizado." : "Micro-hábito criado. Agora empilhe-o num bloco."),
+    onSuccess: () => done(editing ? "Micro-hábito atualizado." : "Micro-hábito criado. Agora encadeie-o num bloco."),
     onError: (e: Error) => setErrors({ form: e instanceof ApiError ? e.message : "Não foi possível salvar." }),
   });
   const remove = useMutation({

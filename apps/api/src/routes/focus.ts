@@ -30,7 +30,7 @@ focusRouter.put("/:date", async (req, res) => {
   const date = parse(dateSchema, req.params.date);
   const input = parse(dailyFocusSchema, req.body);
   const { timezone } = await prisma.user.findUniqueOrThrow({ where: { id }, select: { timezone: true } });
-  if (date < todayIn(timezone)) throw badRequest("Não é possível mudar a Única Coisa de um dia que já passou.");
+  if (date < todayIn(timezone)) throw badRequest("Não é possível mudar o foco de um dia que já passou.");
 
   const blockId = input.skipped ? null : (input.blockId ?? null);
   if (blockId) {

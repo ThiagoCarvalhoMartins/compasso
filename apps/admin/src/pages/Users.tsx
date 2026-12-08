@@ -252,7 +252,7 @@ export function UserDetailPage() {
               ["Cadastro", formatDateTime(u.createdAt)],
               ["Último acesso", formatDateTime(u.lastSeenAt)],
               ["Blocos", u.blocksCount],
-              ["Sessões QP", u.qpSessionsCount],
+              ["Pausas de atenção", u.qpSessionsCount],
             ].map(([k, v]) => (
               <div key={String(k)}>
                 <dt className="text-muted-foreground">{k}</dt>

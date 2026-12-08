@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { Atom, CalendarDays, ChartColumn, Compass, LogOut, Moon, UserRound } from "lucide-react";
+import { CalendarDays, ChartColumn, Compass, Layers, LogOut, Moon, UserRound } from "lucide-react";
 import {
   Avatar,
   DropdownMenu,
@@ -16,7 +16,7 @@ import { ScrollToTop } from "./ScrollToTop";
 
 const links = [
   { to: "/", label: "Compasso", icon: Compass, end: true },
-  { to: "/atomic", label: "Atomic", icon: Atom },
+  { to: "/habitos", label: "Hábitos", icon: Layers },
   { to: "/agenda", label: "Agenda", icon: CalendarDays },
   { to: "/analytics", label: "Analytics", icon: ChartColumn },
   { to: "/perfil", label: "Perfil", icon: UserRound },

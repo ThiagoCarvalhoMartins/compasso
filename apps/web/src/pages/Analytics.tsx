@@ -88,7 +88,7 @@ export function AnalyticsPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl md:text-4xl">Analytics</h1>
-          <p className="mt-1 text-muted-foreground">Como seus dias têm saído do plano, quantas Repetições QP você fez e em que horários sua energia é maior.</p>
+          <p className="mt-1 text-muted-foreground">Como seus dias têm saído do plano, quantas pausas de atenção você fez e em que horários sua energia é maior.</p>
         </div>
         <div role="group" aria-label="Período" className="ml-auto flex gap-1 rounded-lg border bg-card p-1">
           {PERIODS.map((p) => (
@@ -472,13 +472,13 @@ function QpCard({ days, period }: { days: QpSummaryDay[]; period: Period }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Repetições QP</CardTitle>
+        <CardTitle>Pausas de atenção</CardTitle>
         <p className="text-sm text-muted-foreground">
-          {total} {total === 1 ? "repetição concluída" : "repetições concluídas"} nos últimos {period} dias
+          {total} {total === 1 ? "pausa concluída" : "pausas concluídas"} nos últimos {period} dias
         </p>
       </CardHeader>
       <CardContent>
-        <ol className="flex h-40 items-end gap-1 sm:gap-2" aria-label="Repetições por dia">
+        <ol className="flex h-40 items-end gap-1 sm:gap-2" aria-label="Pausas por dia">
           {days.map((d, i) => (
             <li key={d.date} className="flex min-w-0 flex-1 flex-col items-center gap-1">
               {period === 7 && <span className="text-xs tabular-nums">{d.completed}</span>}
@@ -588,28 +588,28 @@ function FocusCard({ days, period, peak, today }: { days: FocusSummaryDay[]; per
   const outcome =
     done === 0
       ? one
-        ? ", mas não a concluiu"
-        : ", mas ainda não concluiu nenhuma"
+        ? ", mas não o concluiu"
+        : ", mas ainda não concluiu nenhum"
       : done === counted.length
         ? one
-          ? " e a concluiu"
-          : " e concluiu todas"
-        : ` e concluiu ${done} delas`;
+          ? " e o concluiu"
+          : " e concluiu todos"
+        : ` e concluiu ${done} deles`;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>A Única Coisa</CardTitle>
+        <CardTitle>Foco do dia</CardTitle>
         <p className="text-sm text-muted-foreground">
           {counted.length
-            ? `Você teve uma Única Coisa definida em ${counted.length} dos últimos ${period} dias${outcome}.`
-            : `Você não teve uma Única Coisa definida nos últimos ${period} dias.`}
+            ? `Você teve um foco do dia definido em ${counted.length} dos últimos ${period} dias${outcome}.`
+            : `Você não teve um foco do dia definido nos últimos ${period} dias.`}
         </p>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {counted.length === 0 ? (
           <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            Responda à pergunta focal ao iniciar o dia, ou marque um bloco como “A Única Coisa” na Agenda.
+            Responda à pergunta do foco ao iniciar o dia, ou marque um bloco como “Foco do dia” na Agenda.
           </p>
         ) : (
           <>

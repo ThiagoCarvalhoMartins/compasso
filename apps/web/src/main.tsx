@@ -20,6 +20,7 @@ import {
 import { CompassPage } from "./pages/Compass";
 import { LandingPage } from "./pages/Landing";
 import { ProfilePage } from "./pages/Profile";
+import { ReadingsPage } from "./pages/Readings";
 import { TvPage } from "./pages/Tv";
 import "./index.css";
 
@@ -63,11 +64,13 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
             <Route path="/confirmar-email" element={<VerifyEmailPage />} />
             <Route path="/privacidade" element={<PrivacyPage />} />
+            <Route path="/leituras" element={<ReadingsPage />} />
             {/* Painel para TV: tela cheia, sem o menu do app. */}
             <Route path="/tv" element={<Protected><TvPage /></Protected>} />
             <Route element={<AppArea />}>
               <Route index element={<CompassPage />} />
-              <Route path="atomic" element={<AtomicPage />} />
+              <Route path="habitos" element={<AtomicPage />} />
+              <Route path="atomic" element={<Navigate to="/habitos" replace />} />
               <Route path="agenda" element={<AgendaPage />} />
               <Route path="analytics" element={<AnalyticsPage />} />
               <Route path="qp" element={<Navigate to="/analytics" replace />} />

@@ -407,7 +407,7 @@ export function BlockFormDialog({
           </Field>
 
           <Field
-            label="Empilhar micro-hábito (opcional)"
+            label="Encadear micro-hábito (opcional)"
             htmlFor="microHabitId"
             hint={
               habits.length ? (
@@ -415,8 +415,8 @@ export function BlockFormDialog({
               ) : (
                 <>
                   Você ainda não tem micro-hábitos.{" "}
-                  <Link to="/atomic" className="underline underline-offset-2" onClick={() => onOpenChange(false)}>
-                    Criar em Atomic
+                  <Link to="/habitos" className="underline underline-offset-2" onClick={() => onOpenChange(false)}>
+                    Criar em Hábitos
                   </Link>
                 </>
               )
@@ -444,7 +444,7 @@ export function BlockFormDialog({
           <label className="flex items-start gap-2 rounded-lg bg-accent/40 p-3 text-sm">
             <input type="checkbox" className="mt-0.5" {...register("isOneThing")} />
             <span>
-              <strong className="font-medium">A Única Coisa</strong> — o bloco mais importante do dia. Só um por dia.
+              <strong className="font-medium">Foco do dia</strong> — o bloco mais importante do dia. Só um por dia.
             </span>
           </label>
           {isOneThing && peak !== undefined && peakAverage !== undefined && (

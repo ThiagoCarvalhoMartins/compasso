@@ -286,7 +286,7 @@ export function PrivacyPage() {
       <div className="flex flex-col gap-3 text-sm leading-relaxed">
         <p>
           O Compasso coleta apenas o necessário para funcionar: nome, e-mail, data de nascimento (para a idade mínima de 13
-          anos), fuso horário, seus blocos de agenda e o registro das Repetições QP.
+          anos), fuso horário, seus blocos de agenda e o registro das pausas de atenção.
         </p>
         <p>
           Usamos esses dados para mostrar sua agenda, tocar os alertas e gerar estatísticas agregadas e anônimas. Não vendemos
