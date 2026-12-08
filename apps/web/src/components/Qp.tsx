@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { CircleHelp, Settings2, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { QP_DEFAULT_DURATION, QP_DURATIONS, type QpDuration, type SettingsDTO } from "@compasso/shared";
 import {
@@ -126,7 +127,7 @@ export function QpLauncher({
         size="icon"
         className="absolute right-3 top-3"
         onClick={() => setInfoOpen(true)}
-        aria-label="Curiosidade: por que fazer Repetições QP"
+        aria-label="Curiosidade: por que fazer pausas de atenção"
         title="Curiosidade"
       >
         <CircleHelp aria-hidden />
@@ -134,14 +135,14 @@ export function QpLauncher({
       <QpInfoDialog open={infoOpen} onOpenChange={setInfoOpen} />
       <CardHeader>
         <CardTitle className="flex items-center gap-2 pr-10">
-          <Sparkles className="size-5" aria-hidden /> Repetições QP
+          <Sparkles className="size-5" aria-hidden /> Pausas de atenção
         </CardTitle>
         <CardDescription>
-          Alguns segundos de atenção plena para fortalecer o Sábio.
+          Alguns segundos de atenção plena para voltar ao seu centro.
           {qpToday !== undefined && (
             <>
               {" "}
-              <strong className="text-foreground">{qpToday}</strong> {qpToday === 1 ? "repetição" : "repetições"} hoje.
+              <strong className="text-foreground">{qpToday}</strong> {qpToday === 1 ? "pausa" : "pausas"} hoje.
             </>
           )}
         </CardDescription>
@@ -212,30 +213,32 @@ export function QpLauncher({
   );
 }
 
-/** Por que as repetições importam, com base no livro que inspirou o exercício. */
+/** Por que as pausas importam. A inspiração está nas Leituras recomendadas, sem os termos do livro. */
 function QpInfoDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Por que fazer Repetições QP?</DialogTitle>
-          <DialogDescription>
-            Com base em <em>Inteligência Positiva</em>, de Shirzad Chamine.
-          </DialogDescription>
+          <DialogTitle>Por que fazer pausas de atenção?</DialogTitle>
+          <DialogDescription>Uma prática curta de atenção plena, encaixada entre os blocos do dia.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3 text-sm leading-relaxed">
           <p>
-            Para Chamine, o QP (Quociente de Positividade) indica, de 0 a 100, com que frequência sua mente trabalha a seu
-            favor em vez de sabotar você. Ele aponta 75 como o ponto de virada.
+            Uma pausa de atenção é simples: levar a atenção ao corpo ou a um dos sentidos por pelo menos 10 segundos, cerca
+            de três respirações.
           </p>
           <p>
-            Uma Repetição QP é simples: levar a atenção ao corpo ou a um dos sentidos por pelo menos 10 segundos, cerca de três
-            respirações. Esse instante ajuda a silenciar os Sabotadores, como o Crítico, e dá espaço ao Sábio, a parte da mente
-            que responde com mais calma e clareza.
+            Esse instante ajuda a baixar o ruído mental e a autocrítica, e devolve você ao seu centro, de onde fica mais
+            fácil responder com calma e clareza.
           </p>
           <p>
-            O autor compara a prática a um treino de musculação: o que fortalece a mente é a repetição, não a duração. Por isso,
-            ele sugere cerca de 100 repetições por dia, encaixadas na rotina, durante pelo menos 21 dias.
+            Funciona como um treino: o que fortalece a atenção é a frequência, não a duração. Por isso vale fazer várias
+            pausas curtas ao longo do dia, encaixadas na rotina, por algumas semanas seguidas.
+          </p>
+          <p>
+            <Link to="/leituras" className="underline underline-offset-2" onClick={() => onOpenChange(false)}>
+              Leituras recomendadas
+            </Link>
           </p>
         </div>
       </DialogContent>
@@ -303,7 +306,7 @@ function QpSession({
     try {
       const r = await api.patch<{ completed: boolean }>(`/qp-sessions/${session.id}`, { actualSeconds });
       // RN11: encerrada antes do fim não soma ao contador.
-      if (r.completed) toast.success("Repetição concluída. Bom trabalho.");
+      if (r.completed) toast.success("Pausa concluída. Bom trabalho.");
       else toast("Sessão encerrada antes do fim — registrada como incompleta.");
     } catch (e) {
       toast.error((e as Error).message);
@@ -348,7 +351,7 @@ function QpSession({
       aria-labelledby="qp-title"
       className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-qp-surface p-6 text-center"
     >
-      <p className="text-sm uppercase tracking-widest text-muted-foreground">Repetição QP</p>
+      <p className="text-sm uppercase tracking-widest text-muted-foreground">Pausa de atenção</p>
       {ambient ? (
         <div className="relative flex size-56 flex-col items-center justify-center">
           {/* Equivalente visual do som (RNF10). Sem animação, o texto Inspire/Expire continua indicando o ritmo. */}
@@ -371,7 +374,7 @@ function QpSession({
         </h2>
         <p className="mt-2 text-muted-foreground">{focus.text}</p>
       </div>
-      <Progress value={elapsed / session.planned} label="Progresso da repetição" className="max-w-xs" indicatorClassName="bg-secondary" />
+      <Progress value={elapsed / session.planned} label="Progresso da pausa" className="max-w-xs" indicatorClassName="bg-secondary" />
       <div className="flex flex-wrap items-center justify-center gap-2">
         {ambient && (
           <Button variant="ghost" onClick={toggleMuted} aria-pressed={muted}>

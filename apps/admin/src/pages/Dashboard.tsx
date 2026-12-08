@@ -53,10 +53,10 @@ export function DashboardPage() {
         <Stat label="Taxa de cumprimento" value={pct(data.completion.rate)} hint={`${data.completion.done} de ${data.completion.planned} blocos previstos · ${data.completion.marked} registrados (30 dias)`} />
       </section>
 
-      <section aria-label="Repetições QP" className="grid gap-3 lg:grid-cols-[2fr_1fr]">
+      <section aria-label="Pausas de atenção" className="grid gap-3 lg:grid-cols-[2fr_1fr]">
         <Card>
           <CardHeader>
-            <CardTitle>Repetições QP por dia</CardTitle>
+            <CardTitle>Pausas de atenção por dia</CardTitle>
             <p className="text-sm text-muted-foreground">
               Média de {data.qp.averagePerActiveUser.toFixed(1)} por usuário ativo · duração mais escolhida:{" "}
               {data.qp.mostChosenSeconds ? `${data.qp.mostChosenSeconds} s` : "—"}
@@ -69,7 +69,7 @@ export function DashboardPage() {
                 <XAxis dataKey="date" tickFormatter={(d: string) => d.slice(8)} tick={{ fontSize: 11, fill: CHART.ink }} />
                 <YAxis allowDecimals={false} width={32} tick={{ fontSize: 11, fill: CHART.ink }} />
                 <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "#F1ECE4" }} />
-                <Bar dataKey="count" name="Repetições" fill={CHART.secondary} radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" name="Pausas" fill={CHART.secondary} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

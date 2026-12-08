@@ -10,7 +10,7 @@ const STATUS_TEXT = {
 } as const;
 
 /**
- * "Sua Única Coisa hoje" no topo da tela Compasso: a resposta da pergunta focal e o bloco dela, com contagem até
+ * "Seu foco de hoje" no topo da tela Compasso: a resposta da pergunta focal e o bloco dela, com contagem até
  * começar. Sem resposta, mostra o bloco com estrela; sem nada, um convite para definir.
  */
 export function FocusCard({
@@ -33,7 +33,7 @@ export function FocusCard({
       <Card className="border-dashed bg-transparent shadow-none">
         <CardContent className="flex flex-wrap items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Star className="size-4" aria-hidden /> Qual é a sua Única Coisa hoje?
+            <Star className="size-4" aria-hidden /> Qual é o seu foco de hoje?
           </p>
           <Button size="sm" variant="outline" onClick={onEdit}>
             Definir agora
@@ -58,7 +58,7 @@ export function FocusCard({
       <CardContent className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            <Star className="size-3.5 fill-current" aria-hidden /> Sua Única Coisa hoje
+            <Star className="size-3.5 fill-current" aria-hidden /> Seu foco de hoje
           </p>
           <p className="text-balance font-serif text-2xl leading-tight">{title}</p>
           <p className="mt-1.5 text-sm text-muted-foreground">

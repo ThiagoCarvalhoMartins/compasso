@@ -116,13 +116,13 @@ export function AgendaPage() {
                 <article key={b.id} className="group rounded-lg p-2.5 text-sm text-on-block" style={{ background: b.color }}>
                   <button className="w-full text-left" onClick={() => openEdit(b, d)} aria-label={`Editar ${b.title}`}>
                     <div className="flex items-center gap-1 font-medium leading-tight">
-                      {b.isOneThing && <Star className="size-3.5 shrink-0 fill-current" aria-label="A Única Coisa" />}
+                      {b.isOneThing && <Star className="size-3.5 shrink-0 fill-current" aria-label="Foco do dia" />}
                       <span className="truncate">{b.title}</span>
                     </div>
                     <div className="mt-0.5 flex items-center gap-1 text-xs opacity-75">
                       {b.startTime}–{b.endTime}
                       {b.recurrence === "REPEAT" && <Repeat className="size-3" aria-label="Recorrente" />}
-                      {b.microHabitId && <Layers className="size-3" aria-label="Com micro-hábito empilhado" />}
+                      {b.microHabitId && <Layers className="size-3" aria-label="Com micro-hábito encadeado" />}
                     </div>
                   </button>
                   <button

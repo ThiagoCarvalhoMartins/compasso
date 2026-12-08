@@ -1,6 +1,6 @@
 # Compasso: Agenda em Ritmo
 
-Aplicação web que divide o dia em blocos de tempo e mostra, em tempo real, em qual bloco você deveria estar e quanto falta para o próximo. Inspirada em *Inteligência Positiva* (Repetições QP), *Hábitos Atômicos* (óbvio, fácil, satisfatório) e *A Única Coisa* (blocos protegidos para o que mais importa).
+Aplicação web que divide o dia em blocos de tempo e mostra, em tempo real, em qual bloco você deveria estar e quanto falta para o próximo. As funções têm nomes próprios (Foco do dia, Micro-hábitos, Pausas de atenção); os livros que inspiraram as ideias aparecem só como referência na página Leituras recomendadas (`/leituras`), sem afiliação com autores ou editoras.
 
 ## Estrutura
 
@@ -53,8 +53,8 @@ pnpm typecheck
 | RF02 perfil, LGPD (exportar/excluir), RN13 | `apps/api/src/routes/me.ts`, `services/accounts.ts`, `apps/web/src/pages/Profile.tsx` |
 | RF03 agenda | `apps/api/src/routes/blocks.ts`, `apps/web/src/pages/Agenda.tsx`, `components/BlockFormDialog.tsx` |
 | RF04 tela Compasso, alertas, wake lock, virada do dia | `apps/web/src/pages/Compass.tsx`, `hooks/useAlerts.ts`, `hooks/useNow.ts`, `lib/audio.ts` |
-| RF05 Repetições QP | `apps/web/src/components/Qp.tsx`, `apps/api/src/routes/qp.ts` |
-| Analytics (conclusão dos blocos por dia e Repetições QP) | `apps/web/src/pages/Analytics.tsx`, `GET /blocks/summary` e `GET /qp-sessions/summary` |
+| RF05 Pausas de atenção (internamente `qp`) | `apps/web/src/components/Qp.tsx`, `apps/api/src/routes/qp.ts` |
+| Analytics (conclusão dos blocos por dia e pausas de atenção) | `apps/web/src/pages/Analytics.tsx`, `GET /blocks/summary` e `GET /qp-sessions/summary` |
 | RF06–RF09 painel, auditoria, dashboard, relatórios CSV/PDF | `apps/api/src/routes/admin.ts`, `services/reports.ts`, `apps/admin/src` |
 | RNF02 PWA | `apps/web/public/manifest.webmanifest`, `public/sw.js` |
 | RNF11 Application Insights | `apps/api/src/index.ts` (ativa com `APPLICATIONINSIGHTS_CONNECTION_STRING`) |
@@ -65,9 +65,9 @@ pnpm typecheck
 - **Tokens de confirmação de e-mail e de redefinição de senha** são JWTs de uso único (o segredo inclui o estado atual do usuário), sem tabela extra.
 - **`repeat_weekdays`** é guardado como texto `"1,3,5"` (0 = domingo).
 - **Sons dos alertas** são sintetizados com a Web Audio API (sino, tigela tibetana, tom suave), sem arquivos de áudio.
-- **Som de fundo das Repetições QP** (mar ou vento) também é sintetizado e acompanha um ciclo de respiração de 10 s. A escolha fica salva no navegador.
+- **Som de fundo das pausas de atenção** (mar ou vento) também é sintetizado e acompanha um ciclo de respiração de 10 s. A escolha fica salva no navegador.
 - **Copiar dia** cria cópias "Apenas neste dia" na data de destino, validando sobreposição antes de gravar.
-- **Exclusão de conta** anonimiza na hora (dentro dos 30 dias da RN13); sessões QP ficam sem dono, como métrica anônima.
+- **Exclusão de conta** anonimiza na hora (dentro dos 30 dias da RN13); pausas de atenção ficam sem dono, como métrica anônima.
 - **Foto do perfil** é um link (URL). Upload de arquivo pediria Azure Blob Storage — fica para depois.
 
 ## Azure

@@ -25,8 +25,8 @@ export function missReminder(block: CompassBlock): { badge: string; message: str
   if (block.previousMisses === 1) {
     const when = block.previousDate ? ` (${dayLabel(block.previousDate)})` : "";
     return {
-      badge: "Não falhe duas vezes",
-      message: `Na última vez${when} não deu. Hoje é o dia de não falhar duas vezes.${minimum}`,
+      badge: "Não deixe virar dois",
+      message: `Na última vez${when} não deu. Hoje é o dia de não deixar virar duas seguidas.${minimum}`,
     };
   }
   return { badge: "Recomeçar", message: `Recomeçar é o que conta. Hoje é um bom dia para retomar.${minimum}` };
